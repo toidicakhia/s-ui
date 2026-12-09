@@ -512,15 +512,16 @@ func (s *SettingService) Save(tx *gorm.DB, data json.RawMessage) error {
 			}
 		}
 	}
-	// The web and sub servers refuse to start when only one of a cert/key
-	// pair is set, and the per-key checks above cannot see that: a half pair
-	// saved here only fails at the next restart, when the panel is already
-	// down and the operator cannot fix it from the panel. Reject a save that
-	// touches a pair and leaves it half set, with the same message the
-	// servers log, while the operator is still here to act on it.
+	// The web server refuses to start when only one of a cert/key pair is
+	// set, and the per-key checks above cannot see that: a half pair saved
+	// here only fails at the next restart, when the panel is already down
+	// and the operator cannot fix it from the panel. Reject a save that
+	// touches the pair and leaves it half set, with the same message the
+	// server logs, while the operator is still here to act on it. (The
+	// subscription server shares this port and certificate since the two
+	// were merged, so there is no separate sub pair to validate.)
 	for _, pair := range [][2]string{
 		{"webCertFile", "webKeyFile"},
-		{"subCertFile", "subKeyFile"},
 	} {
 		if _, touched := settings[pair[0]]; !touched {
 			if _, touched := settings[pair[1]]; !touched {

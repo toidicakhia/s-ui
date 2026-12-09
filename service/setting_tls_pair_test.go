@@ -10,8 +10,8 @@ import (
 	"gorm.io/gorm"
 )
 
-// The web and sub servers refuse to start when only one of a cert/key pair
-// is set, but Save checked each path on its own, so a half pair went into
+// The web server refuses to start when only one of a cert/key pair is
+// set, but Save checked each path on its own, so a half pair went into
 // the database without a word and only failed at the next restart -- with
 // the panel down and no way back in from the panel. Save must reject it
 // while the operator is still there to fix it.
@@ -37,7 +37,6 @@ func TestSaveRejectsHalfTlsPair(t *testing.T) {
 
 	for _, pair := range [][2]string{
 		{"webCertFile", "webKeyFile"},
-		{"subCertFile", "subKeyFile"},
 	} {
 		for _, tc := range []struct {
 			name    string
@@ -76,10 +75,10 @@ func TestSaveRejectsHalfTlsPair(t *testing.T) {
 	// A save that touches neither key of a pair leaves it alone, even a
 	// half pair that predates this check: unrelated saves must not be held
 	// hostage to it.
-	if err := save(map[string]string{"subCertFile": certFile}); err == nil {
+	if err := save(map[string]string{"webCertFile": certFile}); err == nil {
 		t.Fatal("seeding a half pair should have been rejected")
 	}
-	if err := db.Exec("INSERT INTO settings (key, value) VALUES (?, ?)", "subCertFile", certFile).Error; err != nil {
+	if err := db.Exec("INSERT INTO settings (key, value) VALUES (?, ?)", "webCertFile", certFile).Error; err != nil {
 		t.Fatalf("seeding a pre-existing half pair: %v", err)
 	}
 	if err := save(map[string]string{"subUpdates": "24"}); err != nil {
