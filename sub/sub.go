@@ -25,21 +25,12 @@ func RegisterRoutes(g *gin.RouterGroup) error {
 	if err != nil {
 		return err
 	}
-	if customHeaders := parseCustomHeaders(customHeadersStr); len(customHeaders) > 0 {
-		g.Use(func(c *gin.Context) {
-			for _, h := range customHeaders {
-				c.Writer.Header().Set(h.key, h.value)
-			}
-			c.Next()
-		})
-	}
-
 	subPath, err := s.GetSubPath()
 	if err != nil {
 		return err
 	}
 
-	NewSubHandler(g.Group(subPath))
+	NewSubHandler(g.Group(subPath), parseCustomHeaders(customHeadersStr)...)
 	return nil
 }
 
